@@ -27,9 +27,20 @@ flutter analyze
 - [ ] `_endpoints.md` lists every collection request as wired or `no screen`
 - [ ] Simulator smoke: login with the collection’s test account reaches home (say so if a device was unavailable)
 - [ ] `.cursor/rules/notifications.mdc` forbids awesome_* and allows FCM + local notifications
-- [ ] iOS foreground push: one banner when app open — FCM `alert: true` + defer local when `message.notification != null`; data-only uses `iosForegroundDetails` + local plugin permissions
+- [ ] Foreground push, Android + iOS: one banner when app open — FCM `alert: true` + defer local when `message.notification != null`; data-only uses `iosForegroundDetails` + local plugin permissions
 - [ ] Phone display with `+` uses `TextDirection.ltr` on the phone `Text` (profile, OTP subtitle, contact cards — spot-check in ar locale)
 - [ ] README placeholders (app name, bundle, base URL) updated
+- [ ] Flutter is the newest stable; `flutter --version` recorded in `_schedule.md` ([flutter-migration.md](flutter-migration.md))
+- [ ] `MaterialApp.localizationsDelegates` includes `...GlobalMaterialLocalizations.delegates` (Arabic TextField opens without error)
+- [ ] `dependency_overrides: html: 0.15.6` present if `flutter_html` 3.0.0 is used
+- [ ] No uppercase folder names under `lib/` (`find lib -type d -name '*[A-Z]*'` is empty)
+- [ ] `.gitignore` exists and ignores `key.properties`, `*.jks`, `test/screenshots/out/`
+- [ ] `flutter test` green, including `test/flows` (every button) and the one-banner rule test
+- [ ] Screenshots of every frame captured and reviewed vs Figma (`*.review.md` closed) — [review-and-motion.md](review-and-motion.md)
+- [ ] Background handler skips messages with a `notification` block (no duplicate banners in background)
+- [ ] FCM token requested after the permission answer; iOS waits for the APNs token
+- [ ] `md/CLAUDE.md` no longer forbids `firebase_messaging`; `EXPLANATION.md` and `ios/Podfile.lock` deleted
+- [ ] `CODE_SIGN_ENTITLEMENTS` appears 3× in `project.pbxproj`
 - [ ] `android/key.properties` + `android/app/key.jks` exist (copied from Downloads)
 - [ ] `android/app/build.gradle.kts` release uses `signingConfigs.getByName("release")`, not debug
 

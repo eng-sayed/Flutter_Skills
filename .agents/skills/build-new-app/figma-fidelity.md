@@ -15,11 +15,15 @@ For each frame:
 
 - Tokens only: `AppColors`, `AppSize` / `AppPadding` / `AppCircular`, `AppAssets`, `LocaleKeys`.
 - RTL: `start` / `end`. First `Row` child is the physical right in Arabic.
-- Font sizes: Figma ≤ 13 keep; 14–18 reduce 1–2; ≥ 20 reduce 2. Screen body padding > 12 reduce 2–4.
+- Font sizes: use the **exact Figma size and line height** (`height = lineHeight / fontSize`) in `AppTextStyles`. The old "reduce 1–2 / reduce 2" rule is dropped: it made every screen look off next to Figma. Padding also exact.
+- Font weights must map to real font files (Light 300 / Regular 400 / Medium 500 / Bold 700 / Black 900). Check `FontWeightManager` — the base had medium/regular swapped.
+- Glyph-only text (`•`, `%`, `+`) goes through `AppSymbols`, not `lang.json`.
+- Bidi: numbers, phones, dates and `+` inside Arabic text get an explicit `TextDirection` (or `\u200E`).
 - No hardcoded Arabic/English in widgets. Keys go through the orchestrator `lang.json` (`<feature>.pending.md`).
 
 ## Done means
 
-- Screenshot compared (spacing, order, assets, colors).
+- **Rendered** screenshot compared with the Figma screenshot (spacing, order, assets, colors) using the capture loop in [review-and-motion.md](review-and-motion.md) §1. Reading the code is not a check.
+- Every button on the frame works (flow test in `test/flows`).
 - Loading, empty, and error states exist for every API-backed screen.
 - The frame’s row in `.cursor/prompt/tasks/_coverage.md` is `done`.

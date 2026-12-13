@@ -1,0 +1,5 @@
+tags:
+  capture:
+    # Screenshot capture harness (test/screenshots). Run on demand only:
+    # test/screenshots/capture.sh, or SHOT=<name> flutter test <file> --update-goldens
+    skip: "run explicitly with --run-skipped or capture.sh"

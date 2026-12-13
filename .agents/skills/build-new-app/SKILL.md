@@ -31,6 +31,9 @@ If `move_agent_to_root` is unavailable (Claude / Codex), `cd` to `$HOME/Desktop/
 8. **First Phase 0 question:** one app or two (user + provider). If two, follow [dual-apps.md](dual-apps.md). Shared fonts / colors / icons / assets the user already listed apply to **both**. Each app still needs its own name, bundle ID, Figma, splash, and optional Postman.
 9. **Android release signing is mandatory on every new project** (both apps in dual). Copy `$HOME/Downloads/key.properties` + `$HOME/Downloads/key.jks` and wire `signingConfigs.release` — see [scaffold.md](scaffold.md) §2.6. Do not invent a keystore, do not leave `release` on debug signing, do not paste passwords into chat or into this skill.
 10. **Remove `USE_FULL_SCREEN_INTENT`** from `android/app/src/main/AndroidManifest.xml` when scaffolding (base copy includes it; delete the line in phase 2 — [scaffold.md](scaffold.md) §2.3). Re-check in phase 9 ([checklist.md](checklist.md)).
+11. **Phase 0 is always asked.** Never infer project name, bundle ID, Figma link, splash node, Firebase project or GitLab URL from attached files or folder names — ask, even if the files look complete. Then confirm the answers back in one message before scaffolding.
+12. **Always migrate to the newest Flutter stable** while scaffolding ([flutter-migration.md](flutter-migration.md)), unless the user pins a version.
+13. Notifications: as soon as the Firebase project is known, swap awesome → FCM + local in the same run. Do not leave `awesome_notifications` "until later".
 
 ## Trigger phrases
 
@@ -51,6 +54,8 @@ If `move_agent_to_root` is unavailable (Claude / Codex), `cd` to `$HOME/Desktop/
 4. [infrastructure.md](infrastructure.md) — phase 4 + `.cursor` rule patches.
 5. [figma-features.md](figma-features.md) — phases 5–7.
 6. [figma-fidelity.md](figma-fidelity.md) — every frame, exported assets, screenshot check.
+6b. [flutter-migration.md](flutter-migration.md) — newest Flutter stable + base bugs to fix while scaffolding (read with scaffold.md).
+6c. [review-and-motion.md](review-and-motion.md) — rendered screenshot review, button flow tests, token audit, motion kit (after phase 7).
 7. [api-binding.md](api-binding.md) — Postman inventory, headers, envelope.
 8. [socket.md](socket.md) — only when a socket `.md` is attached.
 9. [checklist.md](checklist.md) — phase 9 + reminders to surface to the user.
@@ -61,7 +66,7 @@ Copy this checklist and keep it updated (if two apps, use the dual checklist in 
 ```
 Progress:
 - [ ] 0 Pre-flight
-- [ ] 1 Pull + duplicate
+- [ ] 1 Pull + duplicate + Flutter migration (flutter-migration.md)
 - [ ] 2 Rename (Dart / Android / iOS) + Android release signing
 - [ ] 3 Fonts / colors / icons
 - [ ] 4 Infrastructure
@@ -69,6 +74,7 @@ Progress:
 - [ ] 6 Figma file check + features + task files + _coverage.md
 - [ ] 6b Foundation (endpoints, headers, socket, design kit, routes)
 - [ ] 7 Subagents implement features (coverage gate)
+- [ ] 7b Screenshot review vs Figma + flow tests + token audit + motion (review-and-motion.md)
 - [ ] 8 Patch .cursor rules in the NEW project
 - [ ] 9 Analyze + reminders
 - [ ] 9.5 GitLab project card (description + avatar) on user’s repo URL(s)
@@ -151,7 +157,7 @@ Follow [figma-features.md](figma-features.md). Dual: each app uses **its** splas
 - Splash first, from the dedicated Figma node, then `UserCubit.init()` → home or login.
 - Group Figma frames into **features** (auth, home, profile, …), not one folder per frame.
 - Max **3** subagents in parallel. Each subagent owns one feature in **both** apps. Shared files protocol is mandatory (routes, `lang.json`, `pubspec.yaml` are orchestrator-only).
-- Feature implementation subagents **MUST** use model slug `composer-2.5-fast`.
+- Feature implementation subagents **MUST** use model slug `composer-2.5-fast` (Cursor). In Claude Code / Codex these slugs do not exist — use the `general-purpose` agent (or the host's default) with the same brief.
 - After each feature returns, launch a review subagent with model slug `grok-4.7-low` (Grok 4.7 medium is not available — do not invent it). Review checks Figma fidelity **and** that every Postman path used is in the collection and wired correctly. Fix gaps before marking coverage `done`.
 - Do not leave any phone screen, bottom sheet, or GIF unimplemented; match Figma exactly ([figma-fidelity.md](figma-fidelity.md)).
 - Static HTML pages (privacy, terms, etc.) use package `flutter_html`; links must be tappable (`onLinkTap` / `url_launcher`).
@@ -159,6 +165,31 @@ Follow [figma-features.md](figma-features.md). Dual: each app uses **its** splas
 - Postman binding follows [api-binding.md](api-binding.md). Socket follows [socket.md](socket.md) when a spec exists.
 - Each subagent implements **and** self-reviews with the new project's `post-feature-review.mdc`.
 - Before closing phase 9, write `.cursor/prompt/tasks/_handoff.md` (what shipped, open rows, decisions).
+
+---
+
+## Phase 7b — Review against Figma + motion
+
+Follow [review-and-motion.md](review-and-motion.md) after all features are in:
+
+1. Rendered screenshot of every frame (templates in `templates/test/screenshots/`) next to the Figma screenshot; fix every diff.
+2. Flow test for every button / journey (`templates/test/flows/flow_harness.dart`).
+3. Token audit (colours, type, radii, shadows, icons) against the handoff.
+4. Motion kit (`templates/kit/`): `AppMotion`, `Reveal`, `Pressable`, tab fade, haptics, reduced-motion aware.
+
+---
+
+## Cloud container mode (no Mac paths)
+
+When the run is in a cloud container (no `$HOME/Desktop/projects`, no `~/Downloads` keystore):
+
+- Base comes from the copy the user attached (project files); it may lack `.git`, `.cursor`, `.claude` — see [flutter-migration.md](flutter-migration.md) §5.
+- Work in `~/work/<project_name>`; save a `tar.gz` snapshot to the shared project files after each phase (container disk is temporary).
+- Keystore and FlutterFire need the user's machine: list them as reminders, wire `build.gradle.kts` so the app builds without them.
+- Push to GitLab only when the user asks, with a PAT (`write_repository`, + `api` for the card) used inline — never written to a file or the remote URL:
+  `git -c credential.helper= -c "credential.helper=!f() { echo username=oauth2; echo password=$GL_TOKEN; }; f" push origin main`
+- If GitLab already has an initial README commit, `git pull --rebase` (or merge) on top of it — never force-push.
+- Tell the user to revoke the token when done.
 
 ---
 
@@ -192,7 +223,7 @@ User:
 > سبلاش: `https://www.figma.com/design/xxx/App?node-id=12-40`
 > الفونتات والألوان في المرفقات — Postman هبعته
 
-Agent: ask «هل هتعمل مشروعين؟» first → collect remaining inputs → phase 0–3 → if Firebase Console URL / project ID is present, FlutterFire + 4.1; else pause notifications rewrite → finish 4 + 8 → splash → feature schedule → max 3 subagents → analyze + reminders.
+Agent: ask «هل هتعمل مشروعين؟» first → collect remaining inputs → phase 0–3 → if Firebase Console URL / project ID is present, FlutterFire + 4.1; else ask for it in Phase 0 and swap as soon as it arrives → finish 4 + 8 → splash → feature schedule → max 3 subagents → analyze + reminders.
 
 User (two apps):
 
@@ -208,6 +239,8 @@ Agent: do not re-ask fonts/icons → duplicate + rename both → Phase 3 on user
 - Edit the base repo, its rules, or its pubspec.
 - `git init` / commit in the new project unless the user asks.
 - Use `awesome_notifications`, `SnackBar` for user alerts, or a second back-button widget.
+- Skip Phase 0 questions because the attached files "already say it".
+- Claim a screen matches Figma without a rendered screenshot comparison.
 - Auto-select a dropdown item on tap (confirm button only).
 - Invent Firebase configs, socket events, or payment callback URLs. Firebase native/Dart files come from `flutterfire configure` only.
 - Skip Android signing, leave `release` on debug keys, generate a new keystore, or print `key.properties` passwords.

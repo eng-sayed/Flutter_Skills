@@ -76,6 +76,18 @@ python3 ~/.cursor/skills/build-new-app/scripts/gitlab_project_card.py \
 ```
 
 - `--postman` may be omitted (empty Collection link).
+
+**Fallback — PAT (cloud container / no browser cookie):** when the user gives a GitLab Personal Access Token with `api` scope, the REST API works:
+
+```bash
+curl -sS -X PUT -H "PRIVATE-TOKEN: $GL_TOKEN" \
+  --data-urlencode "description=<code> - [Design](<figma>) - [Admin](<admin>) - [Collection](<postman>) - [app store]() - [google play]()" \
+  "https://git.aait.cloud/api/v4/projects/<url-encoded namespace%2Fslug>"
+curl -sS -X PUT -H "PRIVATE-TOKEN: $GL_TOKEN" -F "avatar=@android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" \
+  "https://git.aait.cloud/api/v4/projects/<id>"
+```
+
+Keep the token in an env var for that one command only; never write it to a file, the remote URL or memory. Skip the avatar until the app has a real launcher icon (report it as open).
 - `--figma` may be omitted (empty Design link).
 - Script logs `desc_ok` / `avatar_ok`; on failure, report path and HTTP hint — do not guess links.
 

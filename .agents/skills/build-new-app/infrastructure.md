@@ -22,9 +22,13 @@ awesome_notifications_fcm: ^0.11.0
 **add** (latest compatible with current `firebase_core`):
 
 ```yaml
-firebase_messaging: ^<compatible>
-flutter_local_notifications: ^<compatible>
+firebase_messaging: ^<compatible>          # 17.1.0 on Flutter 3.50
+flutter_local_notifications: ^<compatible> # 23.0.4 on Flutter 3.50
 ```
+
+API notes for these majors: `flutter_local_notifications` 23 uses named args — `initialize(settings: InitializationSettings(...), onDidReceiveNotificationResponse: ...)` and `show(id: , title: , body: , notificationDetails: , payload: )`. `firebase_messaging` 17 marks `getToken` / `onTokenRefresh` deprecated; keep them with `// ignore: deprecated_member_use` while the backend expects FCM tokens.
+
+Also: patch the project's `md/CLAUDE.md` (base text **forbids** `firebase_messaging` and mandates awesome — invert it), delete `lib/src/core/notifications/EXPLANATION.md`, and delete `ios/Podfile.lock`.
 
 Strip every `package:awesome_notifications` / `awesome_notifications_fcm` import.
 
@@ -62,7 +66,9 @@ This writes:
 
 5. Then rewrite the notification Dart layer (packages + `NotificationManager` / `Helpers.getFcmToken()` / `main.dart` `Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)` + `onBackgroundMessage`).
 
-If the user has **not** given a project yet: finish 4.2–4.10 and features with `awesome_notifications` still compiling. Resume this gate when they send the Console URL or project ID.
+The Firebase project is a **Phase 0 question** — ask for it up front. If the user truly has none yet, finish 4.2–4.10 with awesome still compiling, but tell the user in the same message that notifications are blocked on it. The moment they send the Console URL / project ID, swap packages in that same run.
+
+If the user ran FlutterFire on their own machine and pushed, pull and verify: the 3 files exist, `GoogleService-Info.plist` is in the Runner target (pbxproj), and `main.dart` + the background handler both use `DefaultFirebaseOptions.currentPlatform`.
 
 If FlutterFire CLI is unavailable **and** the two native files already exist, write `lib/firebase_options.dart` from them.
 
@@ -88,10 +94,39 @@ Top-level (not a class method):
 ```dart
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // The OS already shows messages that have a `notification` block while
+  // the app is in background/terminated. Showing a local one too = 2 banners.
+  if (!NotificationController.shouldShowLocal(
+    platform: defaultTargetPlatform,
+    appInForeground: false,
+    hasNotificationBlock: message.notification != null,
+  )) return;
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await NotificationManager.instance.ensureLocalInitialized();
   await NotificationController.showFromRemoteMessage(message);
 }
 ```
+
+**One-banner rule** — one pure function, unit-tested (template `templates/test/notification_banner_rule_test.dart`):
+
+```dart
+static bool shouldShowLocal({
+  required TargetPlatform platform,
+  required bool appInForeground,
+  required bool hasNotificationBlock,
+}) {
+  if (!hasNotificationBlock) return true;        // data-only: only we can show it
+  if (!appInForeground) return false;            // OS shows it
+  return platform != TargetPlatform.iOS;         // Android fg: FCM shows nothing; iOS fg: system banner
+}
+```
+
+| | Android | iOS |
+|---|---|---|
+| Foreground + notification block | local | system (FCM presentation options) |
+| Foreground data-only | local | local |
+| Background / terminated + notification block | OS | OS |
+| Background / terminated data-only | local | local (needs `content-available: 1` from backend) |
 
 Register **before** `runApp`:
 
@@ -108,6 +143,7 @@ FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 5. `getInitialMessage` → same (terminated tap).
 6. Local-notification tap stream → same router.
 7. `onTokenRefresh` → `SecureStorage.write('cached_fcm_token', token)`.
+7b. Fetch the token **after** the permission answer (`requestPermissions().then((_) => requestToken())` in `app.dart`). On iOS wait for `getAPNSToken()` (poll up to 10 × 500 ms) before `getToken()`, otherwise it throws `apns-token-not-set`.
 8. Guard `_initialized` so `initialize` is not called twice (a second `onMessage.listen` duplicates banners).
 
 `requestPermissions`:
@@ -196,7 +232,7 @@ Inside `<application>` add:
     android:resource="@color/notification_color" />
 ```
 
-Create a **white silhouette** `android/app/src/main/res/drawable/ic_notification.xml` (not the full-color launcher).  
+Create a **white silhouette** `android/app/src/main/res/drawable/ic_notification.xml` (not the full-color launcher). Generate it from the logo SVG in the Figma/handoff (`logo_white.svg`): copy its `<path d>` values into a vector drawable (`android:fillColor="#FFFFFFFF"`, viewport = SVG viewBox, 24dp).  
 Create `android/app/src/main/res/values/colors.xml` with `notification_color` = brand hex.
 
 `google-services` plugin is already in `android/app/build.gradle.kts` and `settings.gradle.kts`.
@@ -226,7 +262,7 @@ Create `ios/Runner/Runner.entitlements`:
 </plist>
 ```
 
-Wire `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;` for Debug/Release/Profile in `project.pbxproj`. Add the entitlements file to the Runner group.
+Wire `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;` for Debug/Release/Profile in `project.pbxproj` (the three `buildSettings` blocks of the **Runner** target, not RunnerTests). Add a `PBXFileReference` for the entitlements file to the Runner group. Verify with `grep -c CODE_SIGN_ENTITLEMENTS ios/Runner.xcodeproj/project.pbxproj` → 3.
 
 `AppDelegate.swift` — keep `FlutterImplicitEngineDelegate`. After super:
 
@@ -545,6 +581,8 @@ Document this in the new project's `api-pipeline` / `api-design` rule (one sente
 ## 8 — Patch `.cursor` (and `.claude/skills` if present) in the NEW project
 
 Canonical Cursor copies: `.cursor/rules/*.mdc`. If `.claude/skills/<name>/SKILL.md` exists, mirror the same text so they cannot drift.
+
+If the copy has **no** `.cursor/rules/` (project-files copies often don't), create every rule below from scratch instead of patching.
 
 ### Rewrite `notifications.mdc`
 

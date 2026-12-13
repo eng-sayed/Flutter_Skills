@@ -59,9 +59,14 @@ rsync -a \
   ./ "$HOME/Desktop/projects/<project_name>/"
 ```
 
-- [ ] New folder has `pubspec.yaml`, `lib/`, `.cursor/`, `.claude/`
+- [ ] New folder has `pubspec.yaml`, `lib/`, `.cursor/`, `.claude/` — if `.cursor/` / `.claude/` are missing (base given as an attached copy), create them in phase 8 instead of patching
 - [ ] New folder has **no** `.git`
 - [ ] Base repo is untouched
+- [ ] No `rsync` (some containers)? `cp -r` the base, then `rm -rf .git build .dart_tool ios/Pods android/.gradle`
+- [ ] `.gitignore` exists — the copy may have none. Write a full Flutter one plus `android/key.properties`, `*.jks`, `*.keystore`, `test/screenshots/out/`
+- [ ] Lowercase every folder under `lib/` (`find lib -type d -name '*[A-Z]*'`). The base navigation folders are uppercase and break imports on Linux/CI. `git mv`-style two-step rename on macOS (`Foo` → `foo_tmp` → `foo`), then fix imports.
+
+**Now run [flutter-migration.md](flutter-migration.md)** — upgrade to the newest Flutter stable and apply the base fixes before renaming, so `flutter analyze` is clean from phase 2 on.
 
 Then `move_agent_to_root` to the new project path (single-app only). Dual: stay at `$HOME/Desktop/projects` and rsync a **second** copy with the second name. Remaining commands use that app’s absolute path.
 

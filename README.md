@@ -45,7 +45,7 @@ Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/build-n
   storeshots/            ← includes tool/ HTML + fonts + scripts
   prod/
   build_test/
-  build-new-app/
+  build-new-app/         ← + flutter-migration.md, review-and-motion.md, templates/ (motion kit, screenshot + flow tests)
   clone/
   codex-plan/
 .claude/skills/ → symlink
@@ -58,5 +58,5 @@ install.sh
 
 - Paths use `$HOME/Desktop/projects` and `$HOME/Downloads` — not a specific username.
 - `storeshots`: copy the **whole folder** (`tool/` is required). Do not send `SKILL.md` alone.
-- `build-new-app` expects the base repo at `$HOME/Desktop/projects/flutter_clean_arch_base`.
+- `build-new-app` expects the base repo at `$HOME/Desktop/projects/flutter_clean_arch_base`. It migrates the copy to the newest Flutter stable (verified 3.50.2) — see `flutter-migration.md`.
 - `clone` fetches from `git.aait.cloud/icraftsa/flutter/sayed-ashraf/`.
