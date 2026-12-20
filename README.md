@@ -13,6 +13,7 @@ iCraft-only skills (`build-new-app`, `clone`) live on branch **`icraft`**.
 | `prod` | `/prod` · release | iOS archive then (on request) Android appbundle |
 | `build_test` | `/build_test` · ارفع تيست | Android APK → Firebase App Distribution (`testers`) |
 | `codex-plan` | `/codex-plan` · `cp:` | Codex plans (read-only), Cursor executes |
+| `flutter-migration` | `/flutter-migration` · مايجريشن | Upgrade to the latest stable Flutter, fix Gradle/Xcode/pub breakage, build and check |
 
 Canonical files live in **`.agents/skills/`** (Codex + Cursor).  
 `.claude/skills/`, `.cursor/skills/`, and `.codex/skills/` are **symlinks** to the same folders so opening this repo in any of those tools loads the skills.
@@ -45,6 +46,7 @@ Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/codex-p
   prod/
   build_test/
   codex-plan/
+  flutter-migration/     ← scripts + full migration brief
 .claude/skills/ → symlink
 .cursor/skills/ → symlink
 .codex/skills/  → symlink

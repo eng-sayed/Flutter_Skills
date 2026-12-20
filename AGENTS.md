@@ -10,3 +10,4 @@ Global install on this machine: `./install.sh` (Cursor + Claude Code + Codex).
 | prod | Production iOS archive / Android appbundle |
 | build_test | Test APK to Firebase testers |
 | codex-plan | Codex plans read-only, then Cursor executes |
+| flutter-migration | Upgrade a project to the latest stable Flutter (Android + iOS) |
