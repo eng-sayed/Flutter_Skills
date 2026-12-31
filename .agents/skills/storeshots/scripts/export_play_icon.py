@@ -40,6 +40,8 @@ def main() -> None:
     bg = parse_bg(args.bg)
     im = to_rgb(Image.open(src), bg).resize((args.size, args.size), Image.Resampling.LANCZOS)
     im.save(out, "PNG")
+    if out.stat().st_size > 1024 * 1024:
+        raise SystemExit(f"{out.name}: {out.stat().st_size} bytes, Google Play takes 1024 KB")
     print("OK", out, im.mode, im.size, out.stat().st_size)
 
 

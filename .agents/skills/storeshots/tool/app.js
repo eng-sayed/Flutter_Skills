@@ -23,6 +23,9 @@ function setValue(key,newValue){const page=activePage();if($('#editCurrentOnly')
 function isCoverMode(){return ['5244x2950','3840x1646','1024x500'].includes($('#canvasPreset').value)}
 function isPlayFeature(){return $('#canvasPreset').value==='1024x500'}
 
+// A tablet or foldable has the shape of its own canvas: the store sizes are the screen sizes.
+function deviceAspect(){return value('frame')==='tablet'&&!isCoverMode()?canvas.width/canvas.height:.49}
+
 function roundedRect(context, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2);
   context.beginPath();
@@ -92,13 +95,13 @@ function drawPlaceholder(x, y, w, h) {
 
 function drawDevice(options={}) {
   const screenshot=Object.prototype.hasOwnProperty.call(options,'screenshot')?options.screenshot:activeScreenshot();
-  const aspect = 0.49;
+  const aspect = deviceAspect(), tablet = value('frame') === 'tablet';
   const deviceH = canvas.height * ((options.scale??value('scale')) / 100);
   const deviceW = deviceH * aspect;
   const centerX = canvas.width * (options.x??value('x')) / 100;
   const centerY = canvas.height * (options.y??value('y')) / 100;
-  const outerRadius = deviceW * (value('frame') === 'simple' ? .12 : .15);
-  const bezel = deviceW * (value('frame') === 'simple' ? .055 : .038);
+  const outerRadius = deviceW * (tablet ? .055 : value('frame') === 'simple' ? .12 : .15);
+  const bezel = deviceW * (tablet ? .02 : value('frame') === 'simple' ? .055 : .038);
   const screenX = -deviceW/2 + bezel * 1.7;
   const screenY = -deviceH/2 + bezel * 1.55;
   const screenW = deviceW - bezel * 3.4;
@@ -369,7 +372,7 @@ let dragTarget=null;
 function canvasPoint(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
 canvas.addEventListener('pointerdown',event=>{
   if(isCoverMode())return;
-  const point=canvasPoint(event),headlineY=canvas.height*value('headlineY')/100,deviceX=canvas.width*value('x')/100,deviceY=canvas.height*value('y')/100,deviceH=canvas.height*value('scale')/100,deviceW=deviceH*.49;
+  const point=canvasPoint(event),headlineY=canvas.height*value('headlineY')/100,deviceX=canvas.width*value('x')/100,deviceY=canvas.height*value('y')/100,deviceH=canvas.height*value('scale')/100,deviceW=deviceH*deviceAspect();
   if(value('headlineVisible')&&Math.abs(point.y-headlineY)<canvas.height*.075)dragTarget='headline';
   else if(point.x>deviceX-deviceW*.6&&point.x<deviceX+deviceW*.6&&point.y>deviceY-deviceH*.55&&point.y<deviceY+deviceH*.55)dragTarget='device';
   if(dragTarget){canvas.setPointerCapture(event.pointerId);canvas.classList.add('dragging');event.preventDefault()}

@@ -105,4 +105,4 @@ find build/app/outputs -name '*.apk' -type f
 | المخرج | APK | AAB |
 | Firebase | App Distribution | لا |
 | Version bump | نعم (`1.0.0+1` → `1.0.1+2`) | نعم |
-| clean locks | لا | نعم (prod iOS phase) |
+| clean locks | لا | لا، إلا لو طلبت تحديث الباكدجات |

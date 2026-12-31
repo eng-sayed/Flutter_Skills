@@ -24,6 +24,18 @@
 
 ---
 
+## شروط المتاجر (اتراجعت 31 ديسمبر 2026)
+
+| المتجر | الشرط | المصدر |
+|---|---|---|
+| App Store | البناء بـ Xcode 26 / iOS 26 SDK أو أحدث. مفيش ميعاد معلن لإلزام iOS 27 | https://developer.apple.com/news/upcoming-requirements/ |
+| App Store | Xcode 27 محتاج macOS 26.6 أو أحدث، وبيرفع تطبيقات أقل iOS ليها 15 | https://developer.apple.com/support/xcode/ |
+| Google Play | `targetSdk` 36 أو أعلى للتطبيقات الجديدة والتحديثات | https://support.google.com/googleplay/android-developer/answer/11926878 |
+
+افتح الصفحة قبل ما تعتمد على رقم من هنا لو عدّى كام شهر، وحدّث `preflight.sh` معاه.
+
+---
+
 ## مشروع جديد (`flutter create`)
 
 - `ios/` و `android/` موجودين افتراضياً
@@ -75,15 +87,15 @@ flutter create . --platforms=android
 | `key.properties` | `android/key.properties` |
 | `key.jks` | `android/app/key.jks` |
 
-لو ناقصين في المشروع الحالي، انسخ الزوج من أول مصدر فيه الاتنين:
+لو الاتنين ناقصين، انسخ الزوج من أول مصدر فيه الاتنين. لو واحد بس موجود: أوقف واسأل، ومتكتبش فوقه.
 
 1. أي مشروع تحت `$HOME/Desktop/projects/*/android/` (`key.properties` + `app/key.jks`)
 2. `$HOME/Downloads/key.properties` + `$HOME/Downloads/key.jks`
 3. `$HOME/Desktop/keys/key.properties` + `$HOME/Desktop/keys/key.jks`
 
 ```bash
-cp "$SRC_PROPS" android/key.properties
-cp "$SRC_JKS" android/app/key.jks
+cp -n "$SRC_PROPS" android/key.properties
+cp -n "$SRC_JKS" android/app/key.jks
 ```
 
 `key.properties` المتوقع:

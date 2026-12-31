@@ -2,7 +2,7 @@
 
 أداة ويب محلية لتصميم صور عرض التطبيقات في Google Play وApp Store.
 
-تتضمن مقاسات iPhone Dynamic Island المتوسطة المطلوبة في App Store Connect: `1206×2622` و`1179×2556`.
+تتضمن مقاسات iPhone Dynamic Island المتوسطة المطلوبة في App Store Connect: `1206×2622` و`1179×2556`، و iPad 13 بوصة `2064×2752`، و iPhone Duo `1398×2034` و`2007×2853` (استخدم معاهم فريم iPad / Duo).
 
 يتضمن وضع كفر صفحة التطبيق مقاسي Apple العرضيين `5244×2950` و`3840×1646`، و**Google Play Feature Graphic** بمقاس `1024×500`.
 

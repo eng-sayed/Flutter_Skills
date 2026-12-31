@@ -25,6 +25,7 @@ storeshots/
   scripts/generate.py
   scripts/prepare_logo.py
   scripts/export_play_icon.py
+  scripts/check_listing.py
   tool/                 ← HTML أداة السكرينات (إلزامي)
     index.html
     app.js
@@ -45,7 +46,7 @@ storeshots/
 - الأداة: `SKILL_DIR/tool/` (HTML + JS). السكربت بيفتحها بـ Playwright.
 - التصدير: `$HOME/Downloads` باسم `{app}-…`.
 
-لا تستخدم Craft Team ولا المقاسات القديمة `1320×2868` / `1284×2778` / `1290×2796`.
+لا تستخدم Craft Team. المقاسات الأكبر `1320×2868` / `1290×2796` / `1284×2778` اختيارية عند Apple، والمطلوب هو `1206×2622`.
 
 ---
 
@@ -55,7 +56,10 @@ storeshots/
 |-----------|--------|--------|
 | App Store | `1206×2622` | Dynamic Island — ارفع هذا أولاً |
 | App Store | `1179×2556` | بديل Dynamic Island |
-| Google Play screenshots | `1080×1920` | عمودي |
+| App Store — iPad 13 بوصة | `2064×2752` | **إلزامي لو التطبيق شغال على iPad** (`TARGETED_DEVICE_FAMILY` فيه `2`) |
+| App Store — iPhone Duo خارجي | `1398×2034` | مطلوب من أبريل 2027 لأي تطبيق مبني بـ iOS 27.1 SDK أو أحدث |
+| App Store — iPhone Duo داخلي | `2007×2853` | نفس الشرط. Apple مش موضحة لو شاشة واحدة تكفي، فجهّز الاتنين |
+| Google Play screenshots | `1080×1920` | عمودي، من 2 لـ 8، في إطار أندرويد |
 | مربع | `1080×1080` | اختياري (`--square`) |
 | Apple header | `5244×2950` / `3840×1646` | كفر آبل |
 | **Feature graphic** | **`1024×500`** | Google Play — إلزامي، JPEG ≤ 15 MB |
@@ -71,7 +75,7 @@ storeshots/
 
 ### 0 — المدخلات (متولّدش من غير لقطات)
 
-1. **لقطات** 3–6 شاشات PNG/JPG (من الشات أو `assets/simulator_screenshot_*`).
+1. **لقطات** 3–6 شاشات PNG/JPG (من الشات أو `assets/simulator_screenshot_*`). كل جهاز بلقطاته: آيفون، وأندرويد لو متاح، و iPad لو التطبيق بيدعمه، و iPhone Duo لو مبني بـ iOS 27.1 SDK. متحطش لقطة آيفون في إطار iPad أو Duo: السكربت بيرفضها. لو مش متاحة، قول للمستخدم إنها ناقصة.
 2. **ألوان الهوية** — من السبلاش / `AppColors`. لو مش موجودة: اسأل أو استخرج من الأيقونة.
 3. **عنوان عربي قصير لكل شاشة** (تسويقي، مش اسم الشاشة الخام).
 4. **لوجو التطبيق** — أيقونة 1024 أو SVG على لون السبلاش. `assets/icon.png` شعار StoreShots نفسه، مش لوجو التطبيق.
@@ -117,6 +121,17 @@ python3 "$SKILL_DIR/scripts/generate.py" \
   --square
 ```
 
+زوّد حسب الأجهزة (كلها طولية، وبنفس ترتيب العناوين):
+
+```bash
+  --play-shots a1.png a2.png a3.png \
+  --ipad-shots p1.png p2.png \
+  --duo-outer-shots o1.png o2.png \
+  --duo-inner-shots i1.png i2.png
+```
+
+من غير `--play-shots` السكربت بيحط لقطات الآيفون في إطار أندرويد ويكتب `NOTE`: قولها للمستخدم، والأفضل لقطات أندرويد حقيقية.
+
 `--c1` / `--c2`: تدرّج الهوية. للعناوين البيضاء استخدم خلفية غامقة (`c1` غامق).
 
 السكربت يصدّر:
@@ -157,15 +172,21 @@ Play Console → Store listing → Hi-res icon ← الملف 512.
 
 اكتب **عربي + إنجليزي**. الحدود في [reference.md](reference.md).
 
-**App Store:** Name 30 · Subtitle 30 · Keywords **100** (فواصل بدون مسافات) · Promo 170 · Description 4000
+**App Store:** Name 30 · Subtitle 30 · Keywords **100 بايت** (فواصل بدون مسافات) · Promo 170 · Description 4000
 
-**Google Play:** Title 50 · Short **80** · Full 4000
+**Google Play:** Title **30** · Short **80** · Full 4000
 
-عدّ الكلمات بـ `python3 -c "print(len('''...'''))"` قبل التسليم.
+الحرف العربي بـ 2 بايت، فالـ Keywords العربي حوالي 50 حرف. حط أهم الكلمات الأول. كل كلمة أكتر من حرفين.
 
 **إلزامي في الشات (آبل):** الصق Name / Subtitle / Keywords / Promo / Description / What's New في الرد — متكتفيش بملف.
 
-احفظ نسخة كاملة في `$HOME/Downloads/{name}-store-listing.txt`
+احفظ نسخة كاملة في `$HOME/Downloads/{name}-store-listing.txt` بقالب [reference.md](reference.md)، وافحصها قبل التسليم:
+
+```bash
+python3 "$SKILL_DIR/scripts/check_listing.py" "$HOME/Downloads/{name}-store-listing.txt"
+```
+
+أي `FAIL` يتصلّح. `WARN` بتاع البايت: قصّر لحد 100 بايت. لو المستخدم عايز نسخة أطول (لحد 100 حرف)، يجربها في App Store Connect بنفسه.
 
 Keywords: لا تكرر اسم التطبيق لو هو في الـ Name. عربي وإنجليزي سطرين منفصلين.
 
@@ -204,7 +225,7 @@ Keywords: لا تكرر اسم التطبيق لو هو في الـ Name. عرب
 
 ## ما لا تفعله
 
-- متصدّرش المقاسات القديمة `1320×2868` / `1284×2778` / `1290×2796`
+- متحطش لقطة جهاز في إطار جهاز تاني (آيفون في iPad أو Duo)
 - متستخدمش Craft Team
 - متسلّمش Feature Graphic غير `1024×500`
 - متخلّيش PNG App Store بقناة alpha
