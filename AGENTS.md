@@ -10,6 +10,7 @@ If your tool does not load skills by itself: when a request matches a row below,
 |-------|----------|
 | storeshots | Store listing screenshots, feature graphic, keywords |
 | prod | Production iOS archive / Android appbundle |
+| store-review | Policy review before submission, App Privacy / Data safety drafts, store rejections |
 | build_test | Test APK to Firebase testers |
 | build-new-app | Scaffold a new Flutter app from the clean-arch base |
 | clone | Clone an iCraft GitLab Flutter app + keystore |

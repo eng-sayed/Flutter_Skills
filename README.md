@@ -10,6 +10,7 @@ Branch: **`icraft`**
 |-------|---------|----------------|
 | `storeshots` | `/storeshots` · سكرينات الاستور | App Store + Play screenshots, Feature Graphic, 512 icon, listing copy |
 | `prod` | `/prod` · release | iOS archive then (on request) Android appbundle |
+| `store-review` | `/store-review` · التطبيق اترفض | Check the app against App Store and Google Play policy, draft App Privacy, Data safety and reviewer notes, handle a rejection |
 | `build_test` | `/build_test` · ارفع تيست | Android APK → Firebase App Distribution (`testers`) |
 | `build-new-app` | `/build-new-app` · اعمل اب جديد | Scaffold from `flutter_clean_arch_base` |
 | `clone` | `/clone` · كلون | Clone from iCraft GitLab + unified keystore |
@@ -38,7 +39,7 @@ cd Flutter_Skills
 
 **Any other AI agent** with a terminal: tell it `Read ~/.agents/skills/flutter-migration/SKILL.md in full and follow it` (same for any other skill).
 
-Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/build-new-app`, `/clone`, `/codex-plan`, `/flutter-migration`, `/redesign-app`, or `/storeshots`.
+Restart the app/CLI after install. Then invoke `/prod`, `/store-review`, `/build_test`, `/build-new-app`, `/clone`, `/codex-plan`, `/flutter-migration`, `/redesign-app`, or `/storeshots`.
 
 `storeshots` also needs Python once: `install.sh` runs its `setup.sh` (`pillow` + Playwright Chromium).
 
@@ -48,6 +49,7 @@ Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/build-n
 .agents/skills/          ← source of truth
   storeshots/            ← includes tool/ HTML + fonts + scripts
   prod/
+  store-review/          ← policy scanner + Apple, Google, data form and rejection references
   build_test/
   build-new-app/         ← + flutter-migration.md, review-and-motion.md, templates/ (motion kit, screenshot + flow tests)
   clone/
