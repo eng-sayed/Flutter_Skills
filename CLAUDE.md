@@ -4,6 +4,6 @@ Claude Code loads project skills from `.claude/skills/` (symlinked to `.agents/s
 
 For every project on this machine: `./install.sh` → `~/.claude/skills/`.
 
-Skills: `storeshots`, `prod`, `store-review`, `build_test`, `codex-plan`, `flutter-migration`, `redesign-app`, `build-new-app`.
+Skills: `storeshots`, `prod`, `store-review`, `qa-flow`, `api-sync`, `notifications-doctor`, `crash-fix`, `perf-size`, `build_test`, `codex-plan`, `flutter-migration`, `redesign-app`, `build-new-app`.
 
 Rules for changing this repo: `AGENTS.md`.
