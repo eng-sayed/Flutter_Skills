@@ -1,6 +1,10 @@
-p='android/build.gradle.kts'; s=open(p).read()
-if 'lintVital' not in s:
-    s=s.replace('val newBuildDir','''// AGP 9.3.1's release-time `lintVital*` check crashes while analysing plugin
+import sys
+p='android/build.gradle.kts'
+try: s=open(p).read()
+except FileNotFoundError: sys.exit('lintfix: no '+p+', add the workaround by hand')
+if 'lintVital' in s: sys.exit('lintfix: already applied, the failure is something else')
+if 'val newBuildDir' not in s: sys.exit('lintfix: unexpected '+p+', add the workaround by hand')
+s=s.replace('val newBuildDir','''// AGP 9.3.1's release-time `lintVital*` check crashes while analysing plugin
 // sources and fails `assembleRelease`. Remove once AGP fixes it.
 subprojects {
     tasks.configureEach {
@@ -11,4 +15,4 @@ subprojects {
 }
 
 val newBuildDir''',1)
-    open(p,'w').write(s)
+open(p,'w').write(s); print('edited',p)
