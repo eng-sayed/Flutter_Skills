@@ -20,7 +20,7 @@ BUNDLED_FONT = SKILL_ROOT / "assets" / "fonts" / "ThmanyahSans-Black.woff2"
 # device: an iPhone capture is never stretched into an iPad or iPhone Duo frame.
 SETS = {
     "shots": ("island", [("1206x2622", "AppStore_1206x2622"), ("1179x2556", "AppStore_1179x2556")]),
-    "ipad_shots": ("tablet", [("2064x2752", "AppStore_iPad13_2064x2752")]),
+    "ipad_shots": ("tablet", [("2064x2752", "AppStore_iPad13_2064x2752"), ("2048x2732", "AppStore_iPad13_2048x2732")]),
     "duo_outer_shots": ("tablet", [("1398x2034", "AppStore_Duo_outer_1398x2034")]),
     "duo_inner_shots": ("tablet", [("2007x2853", "AppStore_Duo_inner_2007x2853")]),
     "play_shots": ("android", [("1080x1920", "Play_1080x1920")]),
@@ -76,9 +76,14 @@ def serve(root: Path, port: int) -> http.server.HTTPServer:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="StoreShots exporter")
-    p.add_argument("--shots", nargs="+", required=True, help="iPhone screenshots in order")
+    p.add_argument("--shots", nargs="+", default=[], help="iPhone screenshots in order")
     p.add_argument("--play-shots", nargs="+", default=[], help="Android screenshots. Default: --shots")
     p.add_argument("--ipad-shots", nargs="+", default=[], help="iPad 13-inch portrait screenshots")
+    p.add_argument(
+        "--ipad-only",
+        action="store_true",
+        help="Only the iPad sizes, from --ipad-shots (or --shots when they are iPad captures)",
+    )
     p.add_argument("--duo-outer-shots", nargs="+", default=[], help="iPhone Duo outer display, portrait")
     p.add_argument("--duo-inner-shots", nargs="+", default=[], help="iPhone Duo inner display, portrait")
     p.add_argument("--titles", nargs="*", default=[], help="Headline per screenshot")
@@ -94,7 +99,15 @@ def parse_args() -> argparse.Namespace:
         default="",
         help="Optional woff2. Default: bundled assets/fonts/ThmanyahSans-Black.woff2",
     )
-    return p.parse_args()
+    args = p.parse_args()
+    if args.ipad_only:
+        args.ipad_shots = args.ipad_shots or args.shots
+        args.shots = args.play_shots = args.duo_outer_shots = args.duo_inner_shots = []
+        if not args.ipad_shots:
+            p.error("--ipad-only needs --ipad-shots")
+    elif not args.shots:
+        p.error("--shots is required")
+    return args
 
 
 def resolve_shots(name: str, values: list[str]) -> list[Path]:
@@ -200,7 +213,7 @@ def unpack_screens(zip_path: Path, dest_dir: Path, expected: tuple[int, int], fi
 
 def main() -> None:
     args = parse_args()
-    if not args.play_shots:
+    if not args.play_shots and not args.ipad_only:
         args.play_shots = args.shots[: MAX_SHOTS["play_shots"]]
         print("NOTE: no --play-shots, Google Play gets the iPhone captures in an Android frame")
     sets = {name: resolve_shots(name, getattr(args, name)) for name in SETS if getattr(args, name)}
@@ -252,50 +265,51 @@ def main() -> None:
                     w, h = map(int, preset.split("x"))
                     unpack_screens(zpath, final / folder, (w, h), fill)
 
-            # Feature graphic: the Play captures loaded last, in their Android frame.
-            if logo:
-                page.set_input_files("#coverLogoInput", str(logo))
-                page.wait_for_function("() => state.coverLogo", timeout=15000)
-            page.evaluate("() => { state.coverShowHeadline = true; applyCoverLayout('angled'); }")
+            if not args.ipad_only:
+                # Feature graphic: the Play captures loaded last, in their Android frame.
+                if logo:
+                    page.set_input_files("#coverLogoInput", str(logo))
+                    page.wait_for_function("() => state.coverLogo", timeout=15000)
+                page.evaluate("() => { state.coverShowHeadline = true; applyCoverLayout('angled'); }")
 
-            page.evaluate(
-                """() => {
-                  document.getElementById("exportFormat").value = "jpeg";
-                  document.getElementById("exportQuality").value = "0.92";
-                  updateQualityLabels(); updateExportLabel();
-                }"""
-            )
-            set_preset(page, PLAY_FEATURE)
-            feature_src = work / "play-feature-graphic-1024x500.jpg"
-            download_click(page, feature_src)
-            feat = flatten_rgb(Image.open(feature_src), fill)
-            if feat.size != (1024, 500):
-                raise SystemExit(f"feature graphic size {feat.size}")
-            feat.save(final / "play-feature-graphic-1024x500.jpg", "JPEG", quality=92)
-            size = (final / "play-feature-graphic-1024x500.jpg").stat().st_size
-            if size > MAX_FEATURE_BYTES:
-                raise SystemExit(f"feature graphic {size} bytes > 15 MB")
-
-            if args.apple_headers:
                 page.evaluate(
                     """() => {
-                      document.getElementById("exportFormat").value = "png";
+                      document.getElementById("exportFormat").value = "jpeg";
                       document.getElementById("exportQuality").value = "0.92";
                       updateQualityLabels(); updateExportLabel();
                     }"""
                 )
-                load_shots(page, sets["shots"])
-                apply_brand(page, titles, args.c1, args.c2)
-                set_frame(page, "island")
-                for preset in APPLE_HEADERS:
-                    set_preset(page, preset)
-                    src = work / f"apple-header-{preset}.png"
-                    download_click(page, src)
-                    w, h = map(int, preset.split("x"))
-                    im = flatten_rgb(Image.open(src), fill)
-                    if im.size != (w, h):
-                        raise SystemExit(f"header {preset} size {im.size}")
-                    im.save(final / f"apple-header-{preset}.png", "PNG")
+                set_preset(page, PLAY_FEATURE)
+                feature_src = work / "play-feature-graphic-1024x500.jpg"
+                download_click(page, feature_src)
+                feat = flatten_rgb(Image.open(feature_src), fill)
+                if feat.size != (1024, 500):
+                    raise SystemExit(f"feature graphic size {feat.size}")
+                feat.save(final / "play-feature-graphic-1024x500.jpg", "JPEG", quality=92)
+                size = (final / "play-feature-graphic-1024x500.jpg").stat().st_size
+                if size > MAX_FEATURE_BYTES:
+                    raise SystemExit(f"feature graphic {size} bytes > 15 MB")
+
+                if args.apple_headers:
+                    page.evaluate(
+                        """() => {
+                          document.getElementById("exportFormat").value = "png";
+                          document.getElementById("exportQuality").value = "0.92";
+                          updateQualityLabels(); updateExportLabel();
+                        }"""
+                    )
+                    load_shots(page, sets["shots"])
+                    apply_brand(page, titles, args.c1, args.c2)
+                    set_frame(page, "island")
+                    for preset in APPLE_HEADERS:
+                        set_preset(page, preset)
+                        src = work / f"apple-header-{preset}.png"
+                        download_click(page, src)
+                        w, h = map(int, preset.split("x"))
+                        im = flatten_rgb(Image.open(src), fill)
+                        if im.size != (w, h):
+                            raise SystemExit(f"header {preset} size {im.size}")
+                        im.save(final / f"apple-header-{preset}.png", "PNG")
 
             browser.close()
     except BaseException:
@@ -304,12 +318,14 @@ def main() -> None:
     finally:
         httpd.shutdown()
 
-    zip_path = out_root / f"{args.name}-store-screenshots.zip"
+    suffix = "-ipad" if args.ipad_only else ""
+    zip_path = out_root / f"{args.name}{suffix}-store-screenshots.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(final.rglob("*")):
             if p.is_file():
                 z.write(p, p.relative_to(final))
-    shutil.copy(final / "play-feature-graphic-1024x500.jpg", out_root / f"{args.name}-play-feature-graphic-1024x500.jpg")
+    if not args.ipad_only:
+        shutil.copy(final / "play-feature-graphic-1024x500.jpg", out_root / f"{args.name}-play-feature-graphic-1024x500.jpg")
     shutil.rmtree(work)
     print("ZIP", zip_path, zip_path.stat().st_size)
 

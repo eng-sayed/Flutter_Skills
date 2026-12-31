@@ -57,6 +57,7 @@ storeshots/
 | App Store | `1206×2622` | Dynamic Island — ارفع هذا أولاً |
 | App Store | `1179×2556` | بديل Dynamic Island |
 | App Store — iPad 13 بوصة | `2064×2752` | **إلزامي لو التطبيق شغال على iPad** (`TARGETED_DEVICE_FAMILY` فيه `2`) |
+| App Store — iPad 13 بوصة | `2048×2732` | بديل لنفس الخانة |
 | App Store — iPhone Duo خارجي | `1398×2034` | مطلوب من أبريل 2027 لأي تطبيق مبني بـ iOS 27.1 SDK أو أحدث |
 | App Store — iPhone Duo داخلي | `2007×2853` | نفس الشرط. Apple مش موضحة لو شاشة واحدة تكفي، فجهّز الاتنين |
 | Google Play screenshots | `1080×1920` | عمودي، من 2 لـ 8، في إطار أندرويد |
@@ -129,6 +130,8 @@ python3 "$SKILL_DIR/scripts/generate.py" \
   --duo-outer-shots o1.png o2.png \
   --duo-inner-shots i1.png i2.png
 ```
+
+لتصدير الـ iPad لوحده: `--ipad-only --ipad-shots p1.png p2.png`، ومن غير `--shots` ولا كفر.
 
 من غير `--play-shots` السكربت بيحط لقطات الآيفون في إطار أندرويد ويكتب `NOTE`: قولها للمستخدم، والأفضل لقطات أندرويد حقيقية.
 
