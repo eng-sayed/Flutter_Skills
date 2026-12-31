@@ -2,28 +2,31 @@
 
 ## حدود الحقول (تحقق بالطول قبل التسليم)
 
-```python
-print(len("النص"))
+```bash
+python3 "$SKILL_DIR/scripts/check_listing.py" "$HOME/Downloads/{name}-store-listing.txt"
 ```
+
+اتراجعت 31 ديسمبر 2026 على صفحات App Store Connect Help و Play Console Help.
 
 | المتجر | الحقل | الحد |
 |--------|--------|------|
 | App Store | Name | 30 |
 | App Store | Subtitle | 30 |
-| App Store | Keywords | 100 (فواصل، بدون مسافة بعد `,`) |
+| App Store | Keywords | **100 بايت** (الحرف العربي 2 بايت. فواصل، بدون مسافة بعد `,`، وكل كلمة أكتر من حرفين) |
 | App Store | Promotional text | 170 |
 | App Store | Description | 4000 |
 | App Store | What's New | 4000 |
-| Google Play | Title | 50 |
+| Google Play | Title | 30 |
 | Google Play | Short description | 80 |
 | Google Play | Full description | 4000 |
 | Google Play | Feature graphic | 1024×500, JPEG/PNG, ≤ 15 MB |
-| Google Play | Hi-res icon | 512×512 PNG RGB |
+| Google Play | Hi-res icon | 512×512 PNG RGB، ≤ 1024 KB |
+| Google Play | Phone screenshots | من 2 لـ 8، PNG/JPEG، ≤ 8 MB |
 
 Keywords مثال (عدّل حسب التطبيق):
 
 ```
-رحلة,توصيل,تاكسي,مشاوير,تسوق,محفظة,سائق,الرياض,السعودية,طلب رحلة,جدولة,كابتن,تنبيهات,دفع
+رحلة,توصيل,تاكسي,مشاوير,تسوق,سائق,الرياض,كابتن,محفظة
 ride,taxi,cab,delivery,shopping,wallet,driver,riyadh,saudi,book ride,schedule,stops,pay
 ```
 
@@ -41,7 +44,7 @@ Name AR:
 Name EN:
 Subtitle AR:          (≤30)
 Subtitle EN:          (≤30)
-Keywords AR:          (≤100, comma, no spaces)
+Keywords AR:          (≤100 bytes, comma, no spaces)
 Keywords EN:
 Promotional text AR:  (≤170)
 Promotional text EN:
@@ -52,7 +55,7 @@ What's New EN:
 
 Google Play Console (Android)
 -----------------------------
-Title AR:             (≤50)
+Title AR:             (≤30)
 Title EN:
 Short description AR: (≤80)
 Short description EN:
@@ -63,6 +66,9 @@ Graphic assets
 --------------
 AppStore_1206x2622/     ← ارفع أولاً
 AppStore_1179x2556/
+AppStore_iPad13_2064x2752/        ← لو --ipad-shots
+AppStore_Duo_outer_1398x2034/     ← لو --duo-outer-shots
+AppStore_Duo_inner_2007x2853/     ← لو --duo-inner-shots
 Play_1080x1920/
 play-feature-graphic-1024x500.jpg
 {name}-play-icon-512.png
@@ -119,8 +125,8 @@ Checklist:
 - [ ] Feature Graphic = `(1024, 500)` و < 15 MB
 - [ ] اللوجو باين في Feature Graphic و Apple headers (مش مربع أبيض)
 - [ ] Play icon = `(512, 512)` RGB
-- [ ] Keywords AR/EN كل واحد ≤ 100
-- [ ] Short description ≤ 80
+- [ ] iPad و Duo موجودين لو التطبيق محتاجهم، أو مكتوب إنهم ناقصين
+- [ ] `check_listing.py` من غير `FAIL`
 - [ ] نصوص آبل اتعملت paste في الشات
 
 ---

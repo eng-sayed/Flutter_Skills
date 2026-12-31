@@ -30,5 +30,6 @@
 | `scripts/generate.py` | تصدير السكرينات والكفر |
 | `scripts/prepare_logo.py` | تركيب لوجو التطبيق على لون السبلاش |
 | `scripts/export_play_icon.py` | أيقونة Play 512×512 |
+| `scripts/check_listing.py` | فحص أطوال نصوص المتجر |
 
 لوجو **التطبيق** مش جوّه السكيل — بيتاخد من مشروع التطبيق (أيقونة 1024 أو SVG).

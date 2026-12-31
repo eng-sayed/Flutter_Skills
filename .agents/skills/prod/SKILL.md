@@ -2,7 +2,8 @@
 name: prod
 description: >-
   Universal Flutter production release workflow for ANY Flutter project (new or existing).
-  Bump version, clean locks, iOS pod install, Xcode analyze/archive, permissions audit,
+  Pre-release checks (Xcode, iOS 27 / UIScene, target API, signing), version bump,
+  tests, Xcode analyze/archive, permissions audit,
   then Android appbundle on explicit separate request. Resolves a unified Android
   keystore (sibling projects or ~/Downloads) and wires signingConfigs.release.
   Use when the user says "prod",
@@ -47,8 +48,8 @@ test -f pubspec.yaml && echo "Flutter project OK" || echo "NOT a Flutter project
 | `pubspec.yaml` | مطلوب — جذر المشروع | **أوقف** — مش Flutter |
 | `ios/` | نفّذ خطوات iOS (Phase A) | **تخطّى iOS** — أبلغ المستخدم (Android-only أو لسه ما اتعملش `flutter create` platforms) |
 | `android/` | نفّذ Phase B لما يُطلب | **تخطّى Android** — iOS-only |
-| `ios/Podfile.lock` | احذفه في A1 | طبيعي في مشروع جديد |
-| `pubspec.lock` | احذفه في A1 | طبيعي قبل أول `pub get` |
+| `ios/Podfile` | نفّذ `pod install` في A3 | المشروع على Swift Package Manager: تخطّى `pod install` |
+| `pubspec.lock` و `ios/Podfile.lock` | سيبهم (A1) | طبيعي في مشروع جديد |
 
 **اسم Xcode scheme (مش دايماً `Runner`):**
 ```bash
@@ -78,17 +79,21 @@ grep '^version:' pubspec.yaml
 flutter --version
 ```
 
+```bash
+"$SKILL_DIR/scripts/preflight.sh" . ios   # SKILL_DIR = فولدر الملف ده. قراءة بس
+```
+
+- [ ] أي `FAIL` يتصلّح قبل ما تكمّل، وكل `WARN` يتقال للمستخدم
+- [ ] `not ready for iOS 27`: التطبيق من غير UIScene مش بيفتح لو اتبنى بـ Xcode 27. الحل في مهارة `flutter-migration` (قسم iOS 27)، بموافقة المستخدم ومع اختبار، مش في نص الرفع
+- [ ] متخليش الـ deployment target 27: ده بيشيل الأجهزة الأقدم. دعم iOS 27 = بناء بـ Xcode 27 + UIScene
 - [ ] اعرض: مسار المشروع، الإصدار الحالي، حالة git
 - [ ] تغييرات غير مُلتزَم بها → **اسأل** قبل المتابعة
 
-### A1 — حذف ملفات القفل
+### A1 — ملفات القفل
 
-```bash
-rm -f pubspec.lock
-rm -f ios/Podfile.lock
-```
+سيب `pubspec.lock` و `ios/Podfile.lock` زي ما هم: النسخة اللي بترفعها لازم تبقى بنفس الباكدجات اللي اتجربت.
 
-> **تحذير:** حذف `pubspec.lock` يعيد حل dependencies من الصفر.
+لو المستخدم طلب تحديث الباكدجات صراحة، أو قواعده أو قواعد الريبو بتقول امسح الـ locks: امسحهم، وبعدها التستات وتجربة التطبيق إلزامي، واعرض `git diff pubspec.lock`.
 
 ### A2 — رفع الإصدار في `pubspec.yaml`
 
@@ -108,18 +113,25 @@ rm -f ios/Podfile.lock
 ### A3 — Clean + Dependencies + Pods
 
 ```bash
-flutter clean && flutter pub get && cd ios && pod install --repo-update && cd ..
+flutter clean && flutter pub get --enforce-lockfile   # من غير الفلاج لو مفيش lock أو اتمسح في A1
+[ -f ios/Podfile ] && (cd ios && pod install)
+flutter build ios --config-only --release             # بيجهّز مشروع Xcode من غير بناء
+git status --short
 ```
 
-> المسار `ios` lowercase — مش `iOS`.
+- `--enforce-lockfile` فشل: الـ lock مش مطابق لـ `pubspec.yaml`. قول للمستخدم قبل ما تغيّره.
+- `pod install` مش لاقي نسخة: `pod install --repo-update`.
+- المسار `ios` lowercase — مش `iOS`.
+- Flutter ممكن يعدّل ملفات iOS هنا (UIScene أو SwiftPM). راجع أي ملف جديد في `git status`.
 
 ### A4 — Flutter Analyze
 
 ```bash
 flutter analyze
+flutter test        # لو فيه فولدر test
 ```
 
-- لا تكمل Archive مع errors حرجة.
+- لا تكمل Archive مع errors حرجة، ولا مع تستات واقعة من غير ما المستخدم يعرف ويوافق.
 
 ### A5 — فحص Permissions
 
@@ -158,6 +170,8 @@ open ios/Runner.xcworkspace
 
 **يدوياً:** Any iOS Device → Product → Archive → Organizer → Upload
 
+قبل الـ Upload: شغّل نسخة release على جهاز حقيقي (`flutter run --release -d <device>`، السيموليتور مش بيشغّل release) وافتح أول شاشة وتسجيل الدخول. لو مفيش جهاز، اكتب في التقرير إنها متجربتش.
+
 **CLI (اختياري):**
 ```bash
 xcodebuild -workspace ios/Runner.xcworkspace -scheme "$SCHEME" \
@@ -167,7 +181,7 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme "$SCHEME" \
 
 ### A9 — تقرير Phase A
 
-اعرض الإصدار الجديد، نتائج analyze، permissions، وحالة Archive.
+اعرض الإصدار الجديد، نسخة Xcode والـ SDK، نتايج preflight و analyze والتستات، permissions، حالة Archive، واللي متجربش.
 
 **Android:** لما تخلص iOS، قول "اعمل appbundle" أو "prod android".
 
@@ -180,6 +194,7 @@ xcodebuild -workspace ios/Runner.xcworkspace -scheme "$SCHEME" \
 ### B0 — Pre-flight + Release signing (إلزامي)
 
 ```bash
+"$SKILL_DIR/scripts/preflight.sh" . android
 grep '^version:' pubspec.yaml
 ls android/key.properties android/app/key.jks 2>/dev/null
 grep -A20 'signingConfigs\|signingConfig\|release' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -40
@@ -198,7 +213,7 @@ grep -A20 'signingConfigs\|signingConfig\|release' android/app/build.gradle.kts 
 | properties | `android/key.properties` |
 | keystore | `android/app/key.jks` |
 
-لو **الاتنين موجودين** في المشروع الحالي → استخدمهم. لو ناقص واحد أو الاتنين، انسخ الزوج من أول مصدر يلاقي الاتنين مع بعض، بالترتيب:
+لو **الاتنين موجودين** في المشروع الحالي → استخدمهم. لو **واحد بس موجود** (أو فيه `*.jks` / `*.keystore` باسم تاني): **أوقف واسأل**. ممكن يكون مفتاح التطبيق نفسه، وهو gitignored فلو اتكتب فوقه مش هيرجع. لو **الاتنين ناقصين**، انسخ الزوج من أول مصدر يلاقي الاتنين مع بعض، بالترتيب:
 
 1. **المشروع الحالي** — `android/key.properties` + `android/app/key.jks`
 2. **أي مشروع Flutter تاني** (الـ keys موحّدة):
@@ -217,8 +232,8 @@ grep -A20 'signingConfigs\|signingConfig\|release' android/app/build.gradle.kts 
 انسخ للمشروع الحالي (لا تشِر لملف برّه المشروع — Gradle `file("key.jks")` نسبي لـ `android/app`):
 
 ```bash
-cp "$SRC_PROPS" android/key.properties
-cp "$SRC_JKS" android/app/key.jks
+cp -n "$SRC_PROPS" android/key.properties
+cp -n "$SRC_JKS" android/app/key.jks
 ```
 
 تأكد إن `android/.gitignore` فيه `key.properties` و `**/*.jks` / `**/*.keystore`.
@@ -242,6 +257,8 @@ flutter clean && flutter pub get && flutter build appbundle --release
 
 **المخرج:** `build/app/outputs/bundle/release/app-release.aab`
 
+جوجل بلاي بيقبل `targetSdk` 36 أو أعلى بس (من 31 أغسطس 2026). `preflight.sh` بيراجعه.
+
 ---
 
 ## ما لا تفعله
@@ -252,6 +269,8 @@ flutter clean && flutter pub get && flutter build appbundle --release
 - ❌ لا تُنشئ keystore جديد — انسخ الموحّد من مشروع تاني أو من `~/Downloads`
 - ❌ لا `git commit` إلا بطلب
 - ❌ لا `cd iOS` — استخدم `ios`
+- ❌ لا تمسح `pubspec.lock` ولا `Podfile.lock` إلا لو المستخدم طلب تحديث الباكدجات
+- ❌ لا تكتب فوق `key.properties` أو أي keystore موجود
 - ❌ لا تتخطى `flutter analyze`
 
 ---

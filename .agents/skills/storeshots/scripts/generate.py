@@ -16,7 +16,16 @@ from playwright.sync_api import sync_playwright
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 TOOL = SKILL_ROOT / "tool"
 BUNDLED_FONT = SKILL_ROOT / "assets" / "fonts" / "ThmanyahSans-Black.woff2"
-SCREEN_PRESETS = ["1206x2622", "1179x2556", "1080x1920"]
+# argument -> (device frame, [(canvas size, folder)]). Each set takes captures of its own
+# device: an iPhone capture is never stretched into an iPad or iPhone Duo frame.
+SETS = {
+    "shots": ("island", [("1206x2622", "AppStore_1206x2622"), ("1179x2556", "AppStore_1179x2556")]),
+    "ipad_shots": ("tablet", [("2064x2752", "AppStore_iPad13_2064x2752")]),
+    "duo_outer_shots": ("tablet", [("1398x2034", "AppStore_Duo_outer_1398x2034")]),
+    "duo_inner_shots": ("tablet", [("2007x2853", "AppStore_Duo_inner_2007x2853")]),
+    "play_shots": ("android", [("1080x1920", "Play_1080x1920")]),
+}
+MAX_SHOTS = {"play_shots": 8}  # App Store: 10
 APPLE_HEADERS = ["5244x2950", "3840x1646"]
 PLAY_FEATURE = "1024x500"
 MAX_FEATURE_BYTES = 15 * 1024 * 1024
@@ -67,7 +76,11 @@ def serve(root: Path, port: int) -> http.server.HTTPServer:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="StoreShots exporter")
-    p.add_argument("--shots", nargs="+", required=True, help="App screenshots in order")
+    p.add_argument("--shots", nargs="+", required=True, help="iPhone screenshots in order")
+    p.add_argument("--play-shots", nargs="+", default=[], help="Android screenshots. Default: --shots")
+    p.add_argument("--ipad-shots", nargs="+", default=[], help="iPad 13-inch portrait screenshots")
+    p.add_argument("--duo-outer-shots", nargs="+", default=[], help="iPhone Duo outer display, portrait")
+    p.add_argument("--duo-inner-shots", nargs="+", default=[], help="iPhone Duo inner display, portrait")
     p.add_argument("--titles", nargs="*", default=[], help="Headline per screenshot")
     p.add_argument("--c1", default="#1F3B61")
     p.add_argument("--c2", default="#0079FD")
@@ -84,6 +97,36 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
+def resolve_shots(name: str, values: list[str]) -> list[Path]:
+    shots = [Path(s).expanduser().resolve() for s in values]
+    missing = [str(s) for s in shots if not s.exists()]
+    if missing:
+        raise SystemExit("missing shots: " + ", ".join(missing))
+    limit = MAX_SHOTS.get(name, 10)
+    if len(shots) > limit:
+        raise SystemExit(f"--{name.replace('_', '-')}: {len(shots)} screenshots, the store takes {limit}")
+    frame, sizes = SETS[name]
+    if frame == "tablet":
+        w, h = map(int, sizes[0][0].split("x"))
+        for s in shots:
+            with Image.open(s) as im:
+                ratio = im.width / im.height
+            if abs(ratio - w / h) > 0.1:
+                raise SystemExit(f"{s.name} is not a portrait capture of this device: ratio {ratio:.2f}, need {w / h:.2f}")
+    return shots
+
+
+def load_shots(page, shots: list[Path]) -> None:
+    # The input is emptied too: choosing the same files again fires no change event.
+    page.evaluate("() => { state.pages = []; state.currentPage = 0; document.getElementById('screenshotInput').value = ''; }")
+    page.set_input_files("#screenshotInput", [str(s) for s in shots])
+    page.wait_for_function(f"() => state.pages.length === {len(shots)}", timeout=30000)
+
+
+def set_frame(page, frame: str) -> None:
+    page.evaluate("(f) => { state.frame = f; syncControls(); render(); }", frame)
+
+
 def apply_brand(page, titles, c1, c2):
     page.evaluate(
         """([titles, c1, c2]) => {
@@ -91,7 +134,6 @@ def apply_brand(page, titles, c1, c2):
           state.gradientStart = c1;
           state.gradientEnd = c2;
           state.gradientAngle = 90;
-          state.frame = "island";
           state.frameColor = "#E8F0F6";
           state.headlineColor = "#ffffff";
           state.headlineSize = 78;
@@ -142,8 +184,11 @@ def unpack_screens(zip_path: Path, dest_dir: Path, expected: tuple[int, int], fi
     if tmp.exists():
         shutil.rmtree(tmp)
     tmp.mkdir()
-    with zipfile.ZipFile(zip_path) as z:
-        z.extractall(tmp)
+    if zipfile.is_zipfile(zip_path):
+        with zipfile.ZipFile(zip_path) as z:
+            z.extractall(tmp)
+    else:  # the tool downloads a single screenshot as a plain picture
+        shutil.copy(zip_path, tmp / "1.png")
     files = sorted(tmp.glob("*.png")) + sorted(tmp.glob("*.jpg"))
     for i, src in enumerate(files, 1):
         im = flatten_rgb(Image.open(src), fill)
@@ -155,13 +200,11 @@ def unpack_screens(zip_path: Path, dest_dir: Path, expected: tuple[int, int], fi
 
 def main() -> None:
     args = parse_args()
-    shots = [Path(s).expanduser().resolve() for s in args.shots]
-    missing = [str(s) for s in shots if not s.exists()]
-    if missing:
-        raise SystemExit("missing shots: " + ", ".join(missing))
+    if not args.play_shots:
+        args.play_shots = args.shots[: MAX_SHOTS["play_shots"]]
+        print("NOTE: no --play-shots, Google Play gets the iPhone captures in an Android frame")
+    sets = {name: resolve_shots(name, getattr(args, name)) for name in SETS if getattr(args, name)}
     titles = list(args.titles)
-    while len(titles) < len(shots):
-        titles.append("")
     logo = Path(args.logo).expanduser().resolve() if args.logo else None
     if logo and not logo.exists():
         raise SystemExit(f"missing logo: {logo}")
@@ -195,31 +238,24 @@ def main() -> None:
                     b64,
                 )
 
-            page.set_input_files("#screenshotInput", [str(s) for s in shots])
-            page.wait_for_function(f"() => state.pages.length === {len(shots)}", timeout=30000)
-            apply_brand(page, titles, args.c1, args.c2)
+            for name, shots in sets.items():
+                frame, sizes = SETS[name]
+                if name == "shots" and args.square:
+                    sizes = sizes + [("1080x1080", "Square_1080x1080")]
+                load_shots(page, shots)
+                apply_brand(page, titles, args.c1, args.c2)
+                set_frame(page, frame)
+                for preset, folder in sizes:
+                    set_preset(page, preset)
+                    zpath = work / f"{name}-{preset}.zip"
+                    download_click(page, zpath)
+                    w, h = map(int, preset.split("x"))
+                    unpack_screens(zpath, final / folder, (w, h), fill)
 
-            presets = list(SCREEN_PRESETS)
-            if args.square:
-                presets.append("1080x1080")
-            folder_names = {
-                "1206x2622": "AppStore_1206x2622",
-                "1179x2556": "AppStore_1179x2556",
-                "1080x1920": "Play_1080x1920",
-                "1080x1080": "Square_1080x1080",
-            }
-            for preset in presets:
-                set_preset(page, preset)
-                zpath = work / f"screenshots-{preset}.zip"
-                download_click(page, zpath)
-                w, h = map(int, preset.split("x"))
-                unpack_screens(zpath, final / folder_names[preset], (w, h), fill)
-
+            # Feature graphic: the Play captures loaded last, in their Android frame.
             if logo:
                 page.set_input_files("#coverLogoInput", str(logo))
                 page.wait_for_function("() => state.coverLogo", timeout=15000)
-            if titles:
-                page.evaluate("(t) => { if (state.pages[0]) state.pages[0].headline = t; }", titles[0])
             page.evaluate("() => { state.coverShowHeadline = true; applyCoverLayout('angled'); }")
 
             page.evaluate(
@@ -248,6 +284,9 @@ def main() -> None:
                       updateQualityLabels(); updateExportLabel();
                     }"""
                 )
+                load_shots(page, sets["shots"])
+                apply_brand(page, titles, args.c1, args.c2)
+                set_frame(page, "island")
                 for preset in APPLE_HEADERS:
                     set_preset(page, preset)
                     src = work / f"apple-header-{preset}.png"
@@ -259,6 +298,9 @@ def main() -> None:
                     im.save(final / f"apple-header-{preset}.png", "PNG")
 
             browser.close()
+    except BaseException:
+        shutil.rmtree(work, ignore_errors=True)
+        raise
     finally:
         httpd.shutdown()
 
