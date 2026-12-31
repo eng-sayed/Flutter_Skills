@@ -2,7 +2,7 @@
 
 Agent Skills for Flutter work. Same `SKILL.md` format on **Cursor**, **Claude Code**, and **Codex**.
 
-Branch: **`main`** — public pack (`storeshots`, `prod`, `build_test`, `codex-plan`, `flutter-migration`, `redesign-app`, `build-new-app`).  
+Branch: **`main`** — public pack (`storeshots`, `prod`, `store-review`, `build_test`, `codex-plan`, `flutter-migration`, `redesign-app`, `build-new-app`).  
 Branch **`icraft`** has `clone`, and its own older `build-new-app` for `flutter_clean_arch_base`.
 
 ## Skills on this branch
@@ -11,6 +11,7 @@ Branch **`icraft`** has `clone`, and its own older `build-new-app` for `flutter_
 |-------|---------|----------------|
 | `storeshots` | `/storeshots` · سكرينات الاستور | App Store + Play screenshots, Feature Graphic, 512 icon, listing copy |
 | `prod` | `/prod` · release | iOS archive then (on request) Android appbundle |
+| `store-review` | `/store-review` · التطبيق اترفض | Check the app against App Store and Google Play policy, draft App Privacy, Data safety and reviewer notes, handle a rejection |
 | `build_test` | `/build_test` · ارفع تيست | Android APK → Firebase App Distribution (`testers`) |
 | `codex-plan` | `/codex-plan` · `cp:` | Codex plans (read-only), Cursor executes |
 | `flutter-migration` | `/flutter-migration` · مايجريشن | Upgrade to the latest stable Flutter, prepare for iOS 27 (UIScene), fix Gradle/Xcode/pub breakage, build and check |
@@ -38,7 +39,7 @@ cd Flutter_Skills
 
 **Any other AI agent** with a terminal: tell it `Read ~/.agents/skills/flutter-migration/SKILL.md in full and follow it` (same for any other skill).
 
-Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/codex-plan`, `/flutter-migration`, `/redesign-app`, `/build-new-app`, or `/storeshots`.
+Restart the app/CLI after install. Then invoke `/prod`, `/store-review`, `/build_test`, `/codex-plan`, `/flutter-migration`, `/redesign-app`, `/build-new-app`, or `/storeshots`.
 
 `storeshots` also needs Python once: `install.sh` runs its `setup.sh` (`pillow` + Playwright Chromium).
 
@@ -48,6 +49,7 @@ Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/codex-p
 .agents/skills/          ← source of truth
   storeshots/            ← includes tool/ HTML + fonts + scripts
   prod/
+  store-review/          ← policy scanner + Apple, Google, data form and rejection references
   build_test/
   codex-plan/
   flutter-migration/     ← scripts + full migration brief

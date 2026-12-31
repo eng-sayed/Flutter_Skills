@@ -10,6 +10,7 @@ If your tool does not load skills by itself: when a request matches a row below,
 |-------|----------|
 | storeshots | Store listing screenshots, feature graphic, keywords |
 | prod | Production iOS archive / Android appbundle |
+| store-review | Policy review before submission, App Privacy / Data safety drafts, store rejections |
 | build_test | Test APK to Firebase testers |
 | codex-plan | Codex plans read-only, then Cursor executes |
 | flutter-migration | Upgrade a project to the latest stable Flutter (Android + iOS), iOS 27 / Xcode 27 readiness |
