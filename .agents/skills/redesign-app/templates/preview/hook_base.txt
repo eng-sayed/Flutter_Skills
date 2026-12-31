@@ -1,0 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:<pkg>/src/config/themes/app_theme.dart';
+
+/// `hook.dart` for the copy of the base branch, which has no new palette.
+void setDark(bool dark) {}
+
+ThemeData previewTheme() => AppTheme.light;
+
+Future<void> beforeScreen() async {}

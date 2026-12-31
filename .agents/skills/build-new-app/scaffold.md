@@ -152,22 +152,20 @@ rg -n 'com\.example\.clean_arch_base|clean_arch_base|cleanArchBase' android ios 
 
 ### 2.6 Android release signing (every project)
 
-Canonical sources — **do not edit** these files, **do not** put their contents in chat or in skill markdown:
+The keystore is one pair for every project. **Do not edit** the source files, **do not** put their contents in chat or in skill markdown. Take both files from the **first** source that has the two of them:
 
-| Source | Destination in the new project |
-|--------|-------------------------------|
-| `$HOME/Downloads/key.properties` | `android/key.properties` |
-| `$HOME/Downloads/key.jks` | `android/app/key.jks` |
-
-If **either** source is missing → **stop**. Tell the user the Downloads files are gone; do not generate a keystore.
+1. Any project under `$HOME/Desktop/projects/*/android/` (`key.properties` + `app/key.jks`)
+2. `$HOME/Downloads/key.properties` + `$HOME/Downloads/key.jks`
+3. `$HOME/Desktop/keys/key.properties` + `$HOME/Desktop/keys/key.jks`
 
 ```bash
-test -f $HOME/Downloads/key.properties && test -f $HOME/Downloads/key.jks || exit 1
-cp $HOME/Downloads/key.properties android/key.properties
-cp $HOME/Downloads/key.jks android/app/key.jks
+cp "$SRC_PROPS" android/key.properties
+cp "$SRC_JKS" android/app/key.jks
 ```
 
-`storeFile` in the copied `key.properties` must stay `key.jks` (relative to `android/app/`). If a copy ever has an absolute Downloads path, rewrite **only** `storeFile=` to `key.jks`. Dual: run the same copy into **both** apps from Downloads (do not invent a second keystore).
+If no source has the pair → **stop** and ask for the two files; do not generate a keystore.
+
+`storeFile` in the copied `key.properties` must stay `key.jks` (relative to `android/app/`). If a copy ever has an absolute path, rewrite **only** `storeFile=` to `key.jks`. Dual: copy the same pair into **both** apps (do not invent a second keystore).
 
 `android/.gitignore` already ignores `key.properties` and `*.jks` — keep that.
 

@@ -71,14 +71,14 @@ firebase login:list 2>/dev/null | head -5
 flutter clean && flutter pub get && flutter build apk
 ```
 
-> استخدم الأمر **حرفياً** كما هو — بدون `--release` إلا لو المستخدم طلب.
+> استخدم الأمر **حرفياً** كما هو — الافتراضي بتاع Flutter هو release، فالتوقيع لازم يكون `signingConfigs.release` بالـ keystore الموحّد (مهارة `prod`، خطوة B0). لو طلب debug: زوّد `--debug`.
 
 **مسار الـ APK بعد البناء:**
 
 | الأمر | الملف |
 |-------|-------|
-| `flutter build apk` (افتراضي) | `build/app/outputs/flutter-apk/app-debug.apk` |
-| `flutter build apk --release` | `build/app/outputs/flutter-apk/app-release.apk` |
+| `flutter build apk` (افتراضي = release) | `build/app/outputs/flutter-apk/app-release.apk` |
+| `flutter build apk --debug` | `build/app/outputs/flutter-apk/app-debug.apk` |
 
 - [ ] البناء نجح (exit code 0)
 - [ ] تأكد إن الملف موجود قبل الرفع
@@ -147,7 +147,7 @@ grep -o '"default": "[^"]*"' .firebaserc 2>/dev/null | sed 's/.*"\(.*\)"/\1/'
 **المجموعة الافتراضية:** `testers`
 
 ```bash
-APK_PATH="build/app/outputs/flutter-apk/app-debug.apk"   # عدّل لو release
+APK_PATH="build/app/outputs/flutter-apk/app-release.apk"   # أو app-debug.apk مع --debug
 FIREBASE_APP_ID="<من الخطوة 3>"
 FIREBASE_PROJECT="<من الخطوة 4>"
 GROUP="testers"
@@ -181,7 +181,7 @@ firebase appdistribution:distribute "$APK_PATH" \
 
 - المشروع: `<pwd>`
 - الإصدار: `X.Y.Z+BUILD`
-- APK: `build/app/outputs/flutter-apk/app-debug.apk`
+- APK: `build/app/outputs/flutter-apk/app-release.apk`
 - Firebase App: `<app id>`
 - المجموعة: `testers`
 - الحالة: ✅ رُفع / ❌ فشل
@@ -198,7 +198,7 @@ firebase appdistribution:distribute "$APK_PATH" \
 | build_test / استخدم build_test | Workflow كامل |
 | ارفع تيست / firebase testers | Workflow كامل |
 | build apk testers | Workflow كامل |
-| build_test release | `flutter build apk --release` ثم رفع |
+| build_test debug | `flutter build apk --debug` ثم رفع |
 
 ---
 

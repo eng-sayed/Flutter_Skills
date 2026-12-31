@@ -29,7 +29,7 @@ If `move_agent_to_root` is unavailable (Claude / Codex), `cd` to `$HOME/Desktop/
 6. Infrastructure (phase 4) **before** any Figma screen except splash (phase 5).
 7. Stop and ask if a required input is missing. Do not invent bundle IDs, colors, or Firebase files — generate Firebase files only via **FlutterFire** from a project the user named (Console URL or project ID).
 8. **First Phase 0 question:** one app or two (user + provider). If two, follow [dual-apps.md](dual-apps.md). Shared fonts / colors / icons / assets the user already listed apply to **both**. Each app still needs its own name, bundle ID, Figma, splash, and optional Postman.
-9. **Android release signing is mandatory on every new project** (both apps in dual). Copy `$HOME/Downloads/key.properties` + `$HOME/Downloads/key.jks` and wire `signingConfigs.release` — see [scaffold.md](scaffold.md) §2.6. Do not invent a keystore, do not leave `release` on debug signing, do not paste passwords into chat or into this skill.
+9. **Android release signing is mandatory on every new project** (both apps in dual). Copy the unified `key.properties` + `key.jks` pair and wire `signingConfigs.release` — see [scaffold.md](scaffold.md) §2.6. Do not invent a keystore, do not leave `release` on debug signing, do not paste passwords into chat or into this skill.
 10. **Remove `USE_FULL_SCREEN_INTENT`** from `android/app/src/main/AndroidManifest.xml` when scaffolding (base copy includes it; delete the line in phase 2 — [scaffold.md](scaffold.md) §2.3). Re-check in phase 9 ([checklist.md](checklist.md)).
 11. **Phase 0 is always asked.** Never infer project name, bundle ID, Figma link, splash node, Firebase project or GitLab URL from attached files or folder names — ask, even if the files look complete. Then confirm the answers back in one message before scaffolding.
 12. **Always migrate to the newest Flutter stable** while scaffolding ([flutter-migration.md](flutter-migration.md)), unless the user pins a version.
@@ -113,7 +113,7 @@ If any **required** field is missing, ask before touching git or the filesystem.
 | Firebase Console URL or project ID | optional until 4.1 | FlutterFire only. Dual: same project ID OK; configure **each** bundle separately |
 | Chat socket `.md` | optional | Later is fine — do not invent a protocol |
 | Delete `macos/` `linux/` `windows/` `web/`? | ask | Default: yes (mobile-only). Dual: same answer for both |
-| Android keystore | **no — automatic** | Always copy `$HOME/Downloads/key.properties` + `key.jks` ([scaffold.md](scaffold.md) §2.6). Do not ask |
+| Android keystore | **no — automatic** | Always copy the unified pair ([scaffold.md](scaffold.md) §2.6). Do not ask |
 
 **Pre-flight** (see [scaffold.md](scaffold.md) §0): Flutter available, base repo exists, working tree **clean**. If dirty → **stop**.
 

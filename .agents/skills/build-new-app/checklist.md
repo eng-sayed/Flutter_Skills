@@ -41,7 +41,7 @@ flutter analyze
 - [ ] FCM token requested after the permission answer; iOS waits for the APNs token
 - [ ] `md/CLAUDE.md` no longer forbids `firebase_messaging`; `EXPLANATION.md` and `ios/Podfile.lock` deleted
 - [ ] `CODE_SIGN_ENTITLEMENTS` appears 3× in `project.pbxproj`
-- [ ] `android/key.properties` + `android/app/key.jks` exist (copied from Downloads)
+- [ ] `android/key.properties` + `android/app/key.jks` exist (copied per [scaffold.md](scaffold.md) §2.6)
 - [ ] `android/app/build.gradle.kts` release uses `signingConfigs.getByName("release")`, not debug
 
 Do not `git init` unless the user asks.

@@ -28,7 +28,7 @@ If the user already listed fonts, colors, icons, or assets in their answers, tho
 | Font files + family + weights | Same `assets/fonts/` + `pubspec` `fonts:` + `ConstantManager.fontFamily` |
 | Color palette | Same `AppColors` tokens unless they explicitly give a second palette |
 | Icons / assets they named | Same files and `AppAssets` names. User-app icons ≈ provider-app icons |
-| Android release signing | Same Downloads `key.properties` + `key.jks` in **both** apps ([scaffold.md](scaffold.md) §2.6). Do not invent a second keystore |
+| Android release signing | Same `key.properties` + `key.jks` pair in **both** apps ([scaffold.md](scaffold.md) §2.6). Do not invent a second keystore |
 | Delete `macos/` `linux/` `windows/` `web/`? | Same answer for both (default yes) |
 
 Copy shared design **from App A after Phase 3**, do not download fonts/icons twice.
@@ -105,8 +105,8 @@ App B (<name>, <role>):
 ### 1–2 Duplicate + rename
 
 1. Pre-flight once.
-2. `rsync` base → App A (no `.git`). Rename Dart / Android / iOS for App A (`scaffold.md` §1–2) including §2.6 signing from Downloads.
-3. `rsync` base → App B (no `.git`). Rename for App B with **its** package + bundle, then the same §2.6 signing copy from Downloads (not from App A).
+2. `rsync` base → App A (no `.git`). Rename Dart / Android / iOS for App A (`scaffold.md` §1–2) including §2.6 signing.
+3. `rsync` base → App B (no `.git`). Rename for App B with **its** package + bundle, then the same §2.6 signing pair.
 4. Drop desktop/web in **both** if agreed.
 
 `git init` in neither project.

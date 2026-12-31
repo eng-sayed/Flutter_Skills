@@ -202,7 +202,7 @@ If the file has chat frames:
 
 ## Figma quality bar (every screen)
 
-- Pixel mapping from `figma-mcp-mapping.mdc` (font −1–2 sp on mid sizes, padding tweaks).
+- Pixel mapping from `figma-mcp-mapping.mdc` but with the **exact** Figma font size, line height and padding ([figma-fidelity.md](figma-fidelity.md)); ignore any “reduce 1–2 sp” line in it.
 - Extract copy to `lang.json` **before** hardcoding Arabic in widgets (via pending.md).
 - Icons from `AppAssets` as-is (no color filter unless Figma uses a tinted instance).
 - Lists: `ListView.builder` / slivers, not `shrinkWrap` + `Column` of children.

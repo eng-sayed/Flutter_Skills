@@ -66,7 +66,7 @@ GitLab max ~200 KiB; PNG from mipmap is fine.
 This GitLab instance allows **GET** API with session cookie but **not** `PUT /projects/:id` (401). Use the **web form** via the skill script:
 
 ```bash
-python3 ~/.cursor/skills/build-new-app/scripts/gitlab_project_card.py \
+python3 "$SKILL_DIR/scripts/gitlab_project_card.py" \
   --repo-url "https://git.aait.cloud/icraftsa/flutter/sayed-ashraf/<slug>" \
   --code "CS54497" \
   --figma "https://www.figma.com/proto/..." \
@@ -75,7 +75,11 @@ python3 ~/.cursor/skills/build-new-app/scripts/gitlab_project_card.py \
   --project-dir "$HOME/Desktop/projects/<slug>"
 ```
 
+`SKILL_DIR` is the folder of this file.
+
 - `--postman` may be omitted (empty Collection link).
+- `--figma` may be omitted (empty Design link).
+- Script logs `desc_ok` / `avatar_ok`; on failure, report path and HTTP hint — do not guess links.
 
 **Fallback — PAT (cloud container / no browser cookie):** when the user gives a GitLab Personal Access Token with `api` scope, the REST API works:
 
@@ -88,8 +92,6 @@ curl -sS -X PUT -H "PRIVATE-TOKEN: $GL_TOKEN" -F "avatar=@android/app/src/main/r
 ```
 
 Keep the token in an env var for that one command only; never write it to a file, the remote URL or memory. Skip the avatar until the app has a real launcher icon (report it as open).
-- `--figma` may be omitted (empty Design link).
-- Script logs `desc_ok` / `avatar_ok`; on failure, report path and HTTP hint — do not guess links.
 
 ---
 

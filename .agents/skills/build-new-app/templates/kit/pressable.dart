@@ -44,10 +44,14 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+      // Without an action nothing is registered, so a tappable parent still
+      // gets the tap.
+      behavior: _enabled
+          ? HitTestBehavior.opaque
+          : HitTestBehavior.deferToChild,
       onTapDown: _enabled ? (_) => _pressed.value = true : null,
       onTapUp: _enabled ? (_) => _pressed.value = false : null,
-      onTapCancel: () => _pressed.value = false,
+      onTapCancel: _enabled ? () => _pressed.value = false : null,
       onTap: _enabled ? _handleTap : null,
       child: ValueListenableBuilder<bool>(
         valueListenable: _pressed,
