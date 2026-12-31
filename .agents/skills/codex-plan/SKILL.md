@@ -45,6 +45,8 @@ disable-model-invocation: true
 
 ### فشل Codex
 
+لو المسار فوق مش موجود: استخدم `command -v codex`، ولو فاضي قول للمستخدم إن Codex CLI مش متثبّت.
+
 اشرح السبب؛ اقترح `codex login`. لا تستبدل الخطة بخطة منك إلا إذا طلب المستخدم ذلك.
 
 ### MCP

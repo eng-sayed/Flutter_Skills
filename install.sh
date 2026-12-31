@@ -20,8 +20,15 @@ for dest in "${DESTS[@]}"; do
     [[ -d "$skill" ]] || continue
     name="$(basename "$skill")"
     target="$dest/$name"
-    if [[ -L "$target" || -e "$target" ]]; then
-      rm -rf "$target"
+    if [[ -L "$target" ]]; then
+      rm "$target"
+    elif [[ -e "$target" ]]; then
+      # A real folder may hold local edits: keep it, outside the skills folder
+      # so the tool does not load it twice.
+      backup="$HOME/.skills-backup/$(date +%Y%m%d-%H%M%S)$(echo "${dest#"$HOME"}" | tr / -)"
+      mkdir -p "$backup"
+      mv "$target" "$backup/$name"
+      echo "kept your own $name in $backup"
     fi
     ln -sfn "$skill" "$target"
     echo "linked $name → $target"

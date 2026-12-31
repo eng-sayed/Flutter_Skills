@@ -39,8 +39,8 @@ firebase projects:list
 
 | Build | Path |
 |-------|------|
-| Debug (افتراضي `flutter build apk`) | `build/app/outputs/flutter-apk/app-debug.apk` |
-| Release | `build/app/outputs/flutter-apk/app-release.apk` |
+| Debug (`--debug`) | `build/app/outputs/flutter-apk/app-debug.apk` |
+| Release (افتراضي `flutter build apk`) | `build/app/outputs/flutter-apk/app-release.apk` |
 | Split per ABI | `build/app/outputs/flutter-apk/app-<abi>-release.apk` |
 
 لو `--split-per-abi`، ارفع الـ APK المناسب (غالباً `arm64-v8a` للأجهزة الحديثة).
@@ -53,7 +53,7 @@ firebase projects:list
 flutter clean && flutter pub get && flutter build apk
 
 firebase appdistribution:distribute \
-  build/app/outputs/flutter-apk/app-debug.apk \
+  build/app/outputs/flutter-apk/app-release.apk \
   --app "1:705113238964:android:YOUR_APP_ID" \
   --project "your-project-id" \
   --groups "testers" \
@@ -93,7 +93,7 @@ find build/app/outputs -name '*.apk' -type f
 ```
 
 ### APK too large
-استخدم `--split-per-abi` أو `--release` مع shrink/obfuscate في Gradle.
+استخدم `--split-per-abi`، أو shrink/obfuscate في Gradle.
 
 ---
 

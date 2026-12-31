@@ -2,7 +2,7 @@
 
 Agent Skills for Flutter work. Same `SKILL.md` format on **Cursor**, **Claude Code**, and **Codex**.
 
-Branch: **`main`** — public pack (`storeshots`, `prod`, `build_test`, `codex-plan`).  
+Branch: **`main`** — public pack (`storeshots`, `prod`, `build_test`, `codex-plan`, `flutter-migration`, `redesign-app`).  
 iCraft-only skills (`build-new-app`, `clone`) live on branch **`icraft`**.
 
 ## Skills on this branch
@@ -14,6 +14,7 @@ iCraft-only skills (`build-new-app`, `clone`) live on branch **`icraft`**.
 | `build_test` | `/build_test` · ارفع تيست | Android APK → Firebase App Distribution (`testers`) |
 | `codex-plan` | `/codex-plan` · `cp:` | Codex plans (read-only), Cursor executes |
 | `flutter-migration` | `/flutter-migration` · مايجريشن | Upgrade to the latest stable Flutter, prepare for iOS 27 (UIScene), fix Gradle/Xcode/pub breakage, build and check |
+| `redesign-app` | `/redesign-app` · جدد التصميم | Redesign every screen without changing the logic: design layer or Liquid Glass, dark mode, previews with fake data, comparison with the original, video |
 
 Canonical files live in **`.agents/skills/`** (Codex + Cursor).  
 `.claude/skills/`, `.cursor/skills/`, and `.codex/skills/` are **symlinks** to the same folders so opening this repo in any of those tools loads the skills.
@@ -36,7 +37,7 @@ cd Flutter_Skills
 
 **Any other AI agent** with a terminal: tell it `Read ~/.agents/skills/flutter-migration/SKILL.md in full and follow it` (same for any other skill).
 
-Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/codex-plan`, or `/storeshots`.
+Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/codex-plan`, `/flutter-migration`, `/redesign-app`, or `/storeshots`.
 
 `storeshots` also needs Python once: `install.sh` runs its `setup.sh` (`pillow` + Playwright Chromium).
 
@@ -49,6 +50,7 @@ Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/codex-p
   build_test/
   codex-plan/
   flutter-migration/     ← scripts + full migration brief
+  redesign-app/          ← references + preview, comparison and film scripts + Liquid Glass templates
 .claude/skills/ → symlink
 .cursor/skills/ → symlink
 .codex/skills/  → symlink
@@ -57,5 +59,8 @@ install.sh
 
 ## Notes
 
+- `redesign-app` needs `ffmpeg` for contact sheets and videos.
+- `install.sh` replaces old links. A real folder with the same name is moved to `~/.skills-backup`, never deleted.
+- `.claude/skills` and the global links follow the branch that is checked out here: after switching branch, run `./install.sh` again.
 - Paths use `$HOME/Desktop/projects` and `$HOME/Downloads` — not a specific username.
 - `storeshots`: copy the **whole folder** (`tool/` is required). Do not send `SKILL.md` alone.
