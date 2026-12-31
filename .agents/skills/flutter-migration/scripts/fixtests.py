@@ -19,7 +19,7 @@ if os.path.exists(p):
         open(p,'w').write(s)
 
 src=open('lib/src/core/network/interceptors/auth_interceptor.dart').read()
-if 'This collection has no refresh-token path' not in src: sys.exit('interceptor differs: inspect by hand')
+if 'This collection has no refresh-token path' not in src: print('fixtests: interceptor differs, refresh tests left as they are'); sys.exit(0)
 reason=" skip: 'Backend has no refresh-token endpoint; AuthInterceptor ends the session.',"
 def skip(p,names):
     if not os.path.exists(p): return

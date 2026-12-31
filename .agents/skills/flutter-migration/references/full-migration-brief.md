@@ -10,6 +10,8 @@
 
 You are a senior Flutter/Android/iOS engineer. Your job: migrate this project (it may be a **monorepo with several apps and shared packages**) from the Flutter version it uses today to the **latest stable Flutter**, so that **both Android and iOS build, launch and behave correctly**, with **zero functional or visual regressions**.
 
+> **Precedence:** the project's own rules win, then `SKILL.md`, then this file. In particular: commit, tag or push **only when the user asks** (read every "Commit" below as "ready to commit"), the branch is `chore/flutter-migration`, and the only signing files you may add are a missing pair through `scripts/apply.py`.
+
 **Rules**
 
 1. **Evidence over claims.** Never say "done / works / fixed" unless you ran the command and saw it pass. Paste the real command and the key lines of its output in your log.
@@ -185,7 +187,7 @@ Test on at least: **API 24–26 (oldest supported), API 34/35, and the newest AP
 ## 8. Phase 5 — iOS (requires macOS + Xcode; if unavailable, see Rule 7)
 
 ### 8.1 Project settings
-- Use the latest stable Xcode. Set **iOS Deployment Target ≥ 15.0** in the Runner project, all targets (extensions, widgets, notification service) and `Podfile` (`platform :ios, '15.0'` if a Podfile still exists).
+- Use the latest stable Xcode. Xcode 27 (iOS 27 SDK) needs macOS 26.6 or later; with an older Xcode, report iOS 27 as NOT VERIFIED. Supporting iOS 27 does **not** mean a deployment target of 27: that would drop every older device. Set **iOS Deployment Target ≥ 15.0** in the Runner project, all targets (extensions, widgets, notification service) and `Podfile` (`platform :ios, '15.0'` if a Podfile still exists).
 - Apply infrastructure changes from the fresh-scaffold diff (7.1) to `ios/Runner.xcodeproj`, `ios/Flutter/*.xcconfig`, `AppFrameworkInfo.plist`, `Info.plist`.
 - Verify: signing & capabilities (Push, Background Modes, Sign in with Apple, Associated Domains), entitlements, `GoogleService-Info.plist` wiring, URL schemes, `PrivacyInfo.xcprivacy` (privacy manifest) and required-reason API declarations for the SDKs/plugins you ship (verify against Apple's current rules).
 
@@ -197,7 +199,7 @@ Test on at least: **API 24–26 (oldest supported), API 34/35, and the newest AP
 - If auto-migration fails, check that `FlutterGeneratedPluginSwiftPackage` is a package dependency of Runner and that the scheme has the pre-action "Run Prepare Flutter Framework Script" (**per flavor/scheme**).
 
 ### 8.3 UIScene lifecycle (mandatory with Xcode 27 / iOS 27 SDK)
-Apps that don't adopt UIScene **fail to launch** when built with Xcode 27.
+Apps that don't adopt UIScene **fail to launch** when built with Xcode 27. `scripts/ios27.py` handles the stock `AppDelegate` and ones that only add setup calls; it reports `MANUAL` for the rest.
 - Unmodified `AppDelegate` → auto-migrated by Flutter ≥ 3.41 when you run `flutter run` / `flutter build ios`; look for the log line `Finished migration to UIScene lifecycle`.
 - **Custom `AppDelegate` (manual migration):**
   - Make `AppDelegate` conform to `FlutterImplicitEngineDelegate`.

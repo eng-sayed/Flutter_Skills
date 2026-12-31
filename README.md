@@ -14,7 +14,7 @@ Branch: **`icraft`**
 | `build-new-app` | `/build-new-app` · اعمل اب جديد | Scaffold from `flutter_clean_arch_base` |
 | `clone` | `/clone` · كلون | Clone from iCraft GitLab + unified keystore |
 | `codex-plan` | `/codex-plan` · `cp:` | Codex plans (read-only), Cursor executes |
-| `flutter-migration` | `/flutter-migration` · مايجريشن | Upgrade to the latest stable Flutter, fix Gradle/Xcode/pub breakage, build and check |
+| `flutter-migration` | `/flutter-migration` · مايجريشن | Upgrade to the latest stable Flutter, prepare for iOS 27 (UIScene), fix Gradle/Xcode/pub breakage, build and check |
 
 Canonical files live in **`.agents/skills/`** (Codex + Cursor).  
 `.claude/skills/`, `.cursor/skills/`, and `.codex/skills/` are **symlinks** to the same folders so opening this repo in any of those tools loads the skills.
@@ -34,6 +34,8 @@ cd Flutter_Skills
 | Cursor | `~/.cursor/skills/` and `~/.agents/skills/` | `.cursor/skills/` · `.agents/skills/` |
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` |
 | Codex | `~/.agents/skills/` · `~/.codex/skills/` | `.agents/skills/` · `.codex/skills/` |
+
+**Any other AI agent** with a terminal: tell it `Read ~/.agents/skills/flutter-migration/SKILL.md in full and follow it` (same for any other skill).
 
 Restart the app/CLI after install. Then invoke `/prod`, `/build_test`, `/build-new-app`, `/clone`, `/codex-plan`, or `/storeshots`.
 
